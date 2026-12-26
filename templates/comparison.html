@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Compare the two assistants</h1>
+
+<form method="post">
+    {% for name, text in questions.items() %}
+    <fieldset>
+        <legend>{{ text }}</legend>
+        {% for value, label in options.items() %}
+        <label class="option">
+            <input type="radio" name="{{ name }}" value="{{ value }}" required>
+            {{ label }}
+        </label>
+        {% endfor %}
+    </fieldset>
+    {% endfor %}
+
+    <button>Finish</button>
+</form>
+{% endblock %}

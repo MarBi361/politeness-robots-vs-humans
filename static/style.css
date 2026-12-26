@@ -66,3 +66,35 @@ legend {
     height: 20px;
     accent-color: var(--main-color); 
 }
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bubble {
+    max-width: 80%;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 12px;
+}
+
+.assistant {
+    align-self: flex-start;
+    background: #e4e9ee;
+}
+
+.participant {
+    align-self: flex-end;
+    color: white;
+    background: #1f5f8b;
+}
+
+.option {
+    margin-top: 8px;
+}
+
+.option input {
+    width: auto;
+}

@@ -1,11 +1,14 @@
 from flask import Flask, render_template, request, redirect, session
+from threading import Lock
 import random
 import json
 import os
+from conversations import STEPS, add_reply
 
 app = Flask(__name__)
 app.secret_key = "politeness-study"
 os.makedirs("data", exist_ok=True)
+lock = Lock()
 
 VERSIONS = {
     "A": [("human", "cinema"), ("bot", "restaurant")],
@@ -14,14 +17,28 @@ VERSIONS = {
     "D": [("bot", "restaurant"), ("human", "cinema")],
 }
 
+HELPERS = {
+    "human": "Anna, a human assistant",
+    "bot": "PlanBot, a virtual assistant",
+}
+
+OPTIONS = {
+    "human": "Anna",
+    "bot": "PlanBot",
+    "same": "No difference",
+}
+
 def load_person(nickname):
     with open(f"data/{nickname}.json", encoding="utf-8") as file:
         return json.load(file)
 
 
 def save_person(person):
-    with open(f"data/{person['nickname']}.json", "w", encoding="utf-8") as file:
-        json.dump(person, file, indent=4, ensure_ascii=False)
+    path = f"data/{person['nickname']}"
+    with lock:
+        with open(f"{path}.tmp", "w", encoding="utf-8") as file:
+            json.dump(person, file, indent=4, ensure_ascii=False)
+        os.replace(f"{path}.tmp", f"{path}.json")
 
 def count_versions():
     counts = {"A": 0, "B": 0, "C": 0, "D": 0}
@@ -96,6 +113,7 @@ def about():
                 "version": choose_version(),
                 "age": int(request.form["age"]),
                 "sex": request.form["sex"],
+                "current_chat": 1,
             })
             session["nickname"] = nickname
             return redirect("/wellbeing")
@@ -105,23 +123,136 @@ def about():
 
 @app.route("/wellbeing", methods=["GET", "POST"])
 def wellbeing():
-    if "nickname" not in session:
+    nickname = session.get("nickname")
+    if not os.path.exists(f"data/{nickname}.json"):
         return redirect("/")
 
     questions = read_questions("wellbeing.txt")
     if request.method == "POST":
         answers = {name: int(request.form[name]) for name in questions}
         save_answers("wellbeing_before", answers)
-        save_answers("wellbeing_before", answers)
         return redirect("/chat")
 
     return render_template("questions.html", title="How do you feel right now?", questions=questions)
 
 
-@app.route("/chat")
+@app.route("/chat", methods=["GET", "POST"])
 def chat():
-    return "Next page"
+    nickname = session.get("nickname")
+    if not os.path.exists(f"data/{nickname}.json"):
+        return redirect("/")
 
+    person = load_person(session["nickname"])
+    number = person["current_chat"]
+    helper, topic = VERSIONS[person["version"]][number - 1]
+    texts = read_questions(f"{topic}.txt")
+
+    key = f"chat_{number}"
+    if key not in person:
+        person[key] = {
+            "helper": helper,
+            "topic": topic,
+            "step": 0,
+            "plan": {},
+            "messages": [
+                {"from": "assistant", "text": texts["hello"]},
+                {"from": "assistant", "text": texts["ask_choice"]},
+            ],
+        }
+        save_person(person)
+
+    finished = STEPS[person[key]["step"]] == "sorry"
+    error = None
+    if request.method == "POST" and not finished:
+        try:
+            add_reply(person[key], texts, request.form["message"])
+            save_person(person)
+            return redirect("/chat")
+        except Exception as problem:
+            print("Chat error:", problem)
+            error = "Your message was not sent. Please try again."
+
+    return render_template("chat.html", number=number, helper=HELPERS[helper],
+                           messages=person[key]["messages"], finished=finished, error=error)
+
+@app.route("/frustration", methods=["GET", "POST"])
+def frustration():
+    nickname = session.get("nickname")
+    if not os.path.exists(f"data/{nickname}.json"):
+        return redirect("/")
+
+    person = load_person(session["nickname"])
+    number = person["current_chat"]
+    chat = person.get(f"chat_{number}")
+    if chat is None or STEPS[chat["step"]] != "sorry":
+        return redirect("/chat")
+
+    questions = read_questions("frustration.txt")
+    if request.method == "POST":
+        person[f"frustration_{number}"] = {name: int(request.form[name]) for name in questions}
+        if number == 1:
+            person["current_chat"] = 2
+            next_page = "/chat"
+        else:
+            next_page = "/wellbeing_after"
+        save_person(person)
+        return redirect(next_page)
+
+    return render_template("questions.html", title="How was this chat?", questions=questions)
+
+@app.route("/wellbeing_after", methods=["GET", "POST"])
+def wellbeing_after():
+    if "nickname" not in session:
+            return redirect("/")
+
+    person = load_person(session["nickname"])
+    if "frustration_2" not in person:
+        return redirect("/chat")
+
+    questions = read_questions("wellbeing.txt")
+    if request.method == "POST":
+        answers = {name: int(request.form[name]) for name in questions}
+        save_answers("wellbeing_after", answers)
+        return redirect("/comparison")
+
+    return render_template("questions.html", title="How do you feel right now?", questions=questions)
+
+
+@app.route("/comparison", methods=["GET", "POST"])
+def comparison():
+    nickname = session.get("nickname")
+    if not os.path.exists(f"data/{nickname}.json"):
+        return redirect("/")
+
+    person = load_person(nickname)
+    if "wellbeing_after" not in person:
+        return redirect("/wellbeing_after")
+
+    questions = read_questions("comparison.txt")
+    if request.method == "POST":
+        answers = {name: request.form[name] for name in questions}
+        save_answers("comparison", answers)
+        return redirect("/end")
+
+    return render_template("comparison.html", questions=questions, options=OPTIONS)
+
+
+@app.route("/end")
+def end():
+    nickname = session.get("nickname")
+    if not os.path.exists(f"data/{nickname}.json"):
+        return redirect("/")
+
+    person = load_person(nickname)
+    if "comparison" not in person:
+        return redirect("/comparison")
+
+    person["finished"] = True
+    save_person(person)
+
+    with open("texts/end.txt", encoding="utf-8") as file:
+        paragraphs = file.read().split("\n\n")
+    return render_template("end.html", paragraphs=paragraphs)
 
 if __name__ == "__main__":
     app.run(debug=True)

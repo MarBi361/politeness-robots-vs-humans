@@ -1,0 +1,11 @@
+hello | Hello! I will help you plan a visit to a restaurant.
+ask_choice | Would you like to eat Italian or Japanese food?
+ask_people | Great. How many people are coming?
+ask_hour | You can choose 18:00, 19:00 or 20:00. Which time suits you?
+mistake_1 | So, {choice} food at {hour}, and the table is for {people}. Is that correct?
+extra_1 | Thank you, I have corrected it. Would you like to sit inside or outside?
+extra_2 | All right. Would you like the menu in English or in Polish?
+mistake_2 | Let me check everything: {choice} food at {hour}, and the table is for {people}. Is that correct?
+sorry | I am sorry. It is {choice} food at {hour}, and the table is for {people}. Your visit is planned, and you can finish the chat now.
+choices | Italian, Japanese
+hours | 18:00, 19:00, 20:00

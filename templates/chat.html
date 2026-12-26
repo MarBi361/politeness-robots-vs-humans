@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Chat {{ number }} of 2</h1>
+<p>You are talking to <strong>{{ helper }}</strong>.</p>
+
+<div class="chat">
+    {% for message in messages %}
+    <p class="bubble {{ message['from'] }}">{{ message['text'] }}</p>
+    {% endfor %}
+</div>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+{% if finished %}
+<form action="/frustration">
+    <button>Finish the chat</button>
+</form>
+{% else %}
+<form method="post">
+    <label for="message">Your message</label>
+    <input id="message" name="message" maxlength="500" autocomplete="off" required autofocus>
+    <button>Send</button>
+</form>
+{% endif %}
+{% endblock %}
