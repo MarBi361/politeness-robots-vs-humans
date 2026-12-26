@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Fill in the form to continue</h1>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="post">
+    <label for="nickname">Nickname</label>
+    <input id="nickname" name="nickname" maxlength="30" required>
+
+    <label for="age">Age</label>
+    <input id="age" name="age" type="number" min="18" max="65" required>
+
+    <label for="sex">Sex</label>
+    <select id="sex" name="sex" required>
+        <option value="">Choose</option>
+        <option>Female</option>
+        <option>Male</option>
+        <option>Other</option>
+        <option>Prefer not to say</option>
+    </select>
+
+    <button>Submit</button>
+</form>
+{% endblock %}

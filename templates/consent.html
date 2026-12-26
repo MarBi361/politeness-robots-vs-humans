@@ -1,0 +1,14 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Consent form</h1>
+
+{% for paragraph in paragraphs %}
+<p>{{ paragraph }}</p>
+{% endfor %}
+
+<form method="post">
+    <button>I agree</button>
+</form>
+{% endblock %}
