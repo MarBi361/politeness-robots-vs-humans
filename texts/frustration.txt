@@ -1,0 +1,5 @@
+frustrated | I felt frustrated during this chat.
+annoyed | The assistant's messages annoyed me.
+impatient | I lost patience with the assistant.
+correcting | It bothered me that I had to correct the assistant.
+stop_early | I wanted to end this chat early.

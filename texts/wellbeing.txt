@@ -1,0 +1,7 @@
+exhausted | I feel exhausted.
+happy | I feel happy.
+irritated | I feel irritated.
+calm | I feel calm.
+stressed | I feel stressed.
+motivated | I feel motivated.
+bored | I feel bored.

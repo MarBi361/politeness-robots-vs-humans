@@ -1,0 +1,5 @@
+effective | Which assistant was more effective in planning?
+understood | Which assistant understood you better?
+pleasant | Which assistant was more pleasant to talk to?
+frustrating | Which assistant was more frustrating?
+again | Which assistant would you rather use again?
