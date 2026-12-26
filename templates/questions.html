@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<p>Choose a number from 1 (strongly disagree) to 7 (strongly agree).</p>
+
+<form method="post">
+    {% for name, text in questions.items() %}
+    <fieldset>
+        <legend>{{ text }}</legend>
+        <div class="scale">
+            {% for number in range(1, 8) %}
+            <label>
+                <input type="radio" name="{{ name }}" value="{{ number }}" required>
+                {{ number }}
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+    {% endfor %}
+
+    <button>Continue</button>
+</form>
+{% endblock %}

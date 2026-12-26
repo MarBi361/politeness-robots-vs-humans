@@ -1,3 +1,7 @@
+:root {
+    --main-color: #1f5f8b;
+}
+
 body {
     background: #eef1f4;
     color: #1d2733;
@@ -14,10 +18,11 @@ main {
 }
 
 button {
+    margin-top: 20px;
     padding: 10px 20px;
     font-size: 16px;
     color: white;
-    background: #1f5f8b;
+    background: var(--main-color);
     border: none;
     border-radius: 6px;
     cursor: pointer;
@@ -35,10 +40,29 @@ input, select {
     box-sizing: border-box;
 }
 
-form button {
-    margin-top: 20px;
-}
-
 .error {
     color: #8c1c13;
+}
+
+fieldset {
+    border: none;
+    padding: 0;
+    margin: 24px 0;
+}
+
+legend {
+    font-weight: bold;
+}
+
+.scale {
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+}
+
+.scale input {
+    display: block;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--main-color); 
 }

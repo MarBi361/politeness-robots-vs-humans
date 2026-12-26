@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Admin</h1>
+<p>Version for the next participant: <strong>{{ setting }}</strong></p>
+
+<form method="post">
+    <button name="version" value="automatic">Automatic</button>
+
+    {% for version, chats in versions.items() %}
+    <p>
+        <button name="version" value="{{ version }}">{{ version }}</button>
+        {{ chats[0][0] }}, {{ chats[0][1] }}, then {{ chats[1][0] }}, {{ chats[1][1] }}
+        ({{ counts[version] }} participants)
+    </p>
+    {% endfor %}
+</form>
+{% endblock %}
