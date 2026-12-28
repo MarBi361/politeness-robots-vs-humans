@@ -98,3 +98,29 @@ legend {
 .option input {
     width: auto;
 }
+
+.writing {
+    display: none;
+}
+
+.writing span {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 2px;
+    border-radius: 50%;
+    background: #6b7885;
+    animation: blink 1.2s infinite;
+}
+
+.writing span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.writing span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes blink {
+    50% { opacity: 0.2; }
+}

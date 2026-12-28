@@ -3,6 +3,7 @@ from threading import Lock
 import random
 import json
 import os
+import time
 from conversations import STEPS, add_reply
 
 app = Flask(__name__)
@@ -18,7 +19,7 @@ VERSIONS = {
 }
 
 HELPERS = {
-    "human": "Anna, a human assistant",
+    "human": "Anna, I will be your assistant",
     "bot": "PlanBot, a virtual assistant",
 }
 
@@ -27,6 +28,8 @@ OPTIONS = {
     "bot": "PlanBot",
     "same": "No difference",
 }
+
+DELAY = 2
 
 def load_person(nickname):
     with open(f"data/{nickname}.json", encoding="utf-8") as file:
@@ -155,25 +158,28 @@ def chat():
             "step": 0,
             "plan": {},
             "messages": [
-                {"from": "assistant", "text": texts["hello"]},
+                {"from": "assistant", "text": texts["hello"].format(helper=HELPERS[helper])},
                 {"from": "assistant", "text": texts["ask_choice"]},
             ],
         }
         save_person(person)
 
-    finished = STEPS[person[key]["step"]] == "sorry"
+    finished = STEPS[person[key]["step"]] == "goodbye"
     error = None
     if request.method == "POST" and not finished:
+        start = time.time()
         try:
             add_reply(person[key], texts, request.form["message"])
             save_person(person)
+            passed = time.time() - start
+            time.sleep(max(0, DELAY - passed))
             return redirect("/chat")
         except Exception as problem:
             print("Chat error:", problem)
             error = "Your message was not sent. Please try again."
 
-    return render_template("chat.html", number=number, helper=HELPERS[helper],
-                           messages=person[key]["messages"], finished=finished, error=error)
+    return render_template("chat.html", number=number, messages=person[key]["messages"],
+                           finished=finished, error=error)
 
 @app.route("/frustration", methods=["GET", "POST"])
 def frustration():
@@ -184,7 +190,7 @@ def frustration():
     person = load_person(session["nickname"])
     number = person["current_chat"]
     chat = person.get(f"chat_{number}")
-    if chat is None or STEPS[chat["step"]] != "sorry":
+    if chat is None or STEPS[chat["step"]] != "goodbye":
         return redirect("/chat")
 
     questions = read_questions("frustration.txt")

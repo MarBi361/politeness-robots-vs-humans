@@ -28,7 +28,7 @@ def get_client():
 def check_message(question, options, message):
     client = get_client()
     response = client.models.generate_content(
-        model="gemini-helium",
+        model="gemini-3.5-flash-lite",
         contents=f"Question: {question}\nOptions: {options}\nMessage: {message}",
         config={
             "system_instruction": INSTRUCTIONS,

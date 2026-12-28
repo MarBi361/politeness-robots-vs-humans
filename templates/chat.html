@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Chat {{ number }} of 2</h1>
-<p>You are talking to <strong>{{ helper }}</strong>.</p>
+<h1>Chat</h1>
 
 <div class="chat">
     {% for message in messages %}
     <p class="bubble {{ message['from'] }}">{{ message['text'] }}</p>
     {% endfor %}
+    <p class="bubble assistant writing" id="writing"><span></span><span></span><span></span></p>
 </div>
 
 {% if error %}
@@ -19,10 +19,31 @@
     <button>Finish the chat</button>
 </form>
 {% else %}
-<form method="post">
+<form method="post" id="message-form">
     <label for="message">Your message</label>
     <input id="message" name="message" maxlength="500" autocomplete="off" required autofocus>
     <button>Send</button>
 </form>
+
+<script>
+    const form = document.getElementById("message-form");
+    const writing = document.getElementById("writing");
+
+    form.addEventListener("submit", function () {
+        document.querySelector(".error")?.remove();
+        const bubble = document.createElement("p");
+        bubble.className = "bubble participant";
+        bubble.textContent = document.getElementById("message").value;
+        writing.before(bubble);
+
+        writing.style.display = "block";
+        form.style.visibility = "hidden";
+        writing.scrollIntoView({ block: "nearest" });
+    });
+</script>
 {% endif %}
+
+<script>
+    window.scrollTo(0, document.body.scrollHeight);
+</script>
 {% endblock %}
